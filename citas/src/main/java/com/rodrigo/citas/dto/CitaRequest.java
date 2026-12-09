@@ -19,19 +19,19 @@ public record CitaRequest(
         Long idMedico,
 
 
-        @Schema(description = "Identificador del paciente",
+        @Schema(description = "Fecha y hora de la cita (formato dd/MM/yyyy HH:mm)",
                 example = "25/09/2026 10:30",
                 type = "string",
                 format = "date-time"
         )
-        @NotNull(message = "La fecha de lac cita es requerida")
+        @NotNull(message = "La fecha de la cita es requerida")
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm")
-        @FutureOrPresent(message = "La fehca de la cita debe ser futura")
+        @FutureOrPresent(message = "La fecha de la cita debe ser futura")
         LocalDateTime fechaCita,
 
         //Todo lo que diga descripcion es eso descripcion y lo demas es funcional
         @Schema(
-                description = "Descripcion de los sitomaas que presenta el paciente",
+                description = "Descripcion de los sintomas que presenta el paciente",
                 example = "El paciente presenta dolo de cabeza intenso y fiebre desde hace dos dias",
                 minLength = 20,
                 maxLength = 500

@@ -1,6 +1,7 @@
 package com.rodrigo.pacientes.service;
 
 
+import com.rodrigo.commons.clients.CitasClient;
 import com.rodrigo.commons.dto.pacientes.PacientesRequest;
 import com.rodrigo.commons.dto.pacientes.PacientesResponse;
 import com.rodrigo.commons.enums.EstadoRegistro;
@@ -30,6 +31,8 @@ public class PacienteServiceImpl implements PacienteService {
 
     private final PacienteMapper pacienteMapper;
 
+    private final CitasClient citasClient;
+
     @Override
     @Transactional(readOnly = true)
     public List<PacientesResponse> listar() {
@@ -47,7 +50,12 @@ public class PacienteServiceImpl implements PacienteService {
     @Override
     @Transactional(readOnly = true)
     public PacientesResponse obtenerSinValidarEstado(Long id) {
-        return pacienteMapper.entidadAResponse(obtenerPacienteActivo(id));
+        log.info("Buscando paciente sin validar estado con id: {}", id);
+
+        return pacienteMapper.entidadAResponse(
+                pacienteRepository.findById(id).orElseThrow(() ->
+                        new RecursoNoEncontradoException(
+                                "Paciente no encontrado con id: " + id)));
     }
 
     @Override
@@ -76,6 +84,7 @@ public class PacienteServiceImpl implements PacienteService {
 
         log.info("Actualizando paciente con id: {}", id);
 
+        validarPacienteSinCitasBloqueantes(id);
         validarImc(request);
         validarUnicidadEnActivos(request, id);
 
@@ -107,6 +116,8 @@ public class PacienteServiceImpl implements PacienteService {
 
         log.info("Eliminando (baja logica) paciente con id: {}", id);
 
+        validarPacienteSinCitasBloqueantes(id);
+
         paciente.marcarComoEliminado();
 
         pacienteRepository.saveAndFlush(paciente);
@@ -119,6 +130,16 @@ public class PacienteServiceImpl implements PacienteService {
         return pacienteRepository.findByIdAndEstadoRegistro(id, EstadoRegistro.ACTIVO)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Paciente activo no encontrado con id: " + id));
+    }
+
+    // Regla de integridad con citas: no actualizar/eliminar si tiene citas CONFIRMADA o EN_CURSO
+    private void validarPacienteSinCitasBloqueantes(Long id) {
+        log.info("Consultando al servicio de citas si el paciente {} tiene citas bloqueantes...", id);
+
+        if (citasClient.pacienteBloqueaModificacion(id))
+            throw new ConflictoException(
+                    "El paciente no puede modificarse o eliminarse porque tiene citas" +
+                            " en estado CONFIRMADA o EN_CURSO");
     }
 
 
@@ -174,14 +195,5 @@ public class PacienteServiceImpl implements PacienteService {
         if (telefonoTomado)
             throw new ConflictoException(
                     "Ya existe un paciente ACTIVO con el telefono: " + request.telefono());
-    }
-
-    private Paciente obtenerPacienteActivoPorId(Long id){
-        log.info("Buscando medic activo con id: {}" ,id);
-
-        return pacienteRepository.findByIdAndEstadoRegistro(id, EstadoRegistro.ACTIVO)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Medico no encontrado con id {}"+ id)
-                );
     }
 }

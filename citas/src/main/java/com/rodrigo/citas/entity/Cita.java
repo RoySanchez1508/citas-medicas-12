@@ -50,7 +50,7 @@ public class Cita {
 
     public static void validarId(Long id, String campo){
         ValoresNumericosUtils.validarLongPositivo(id,
-                "El id del "+ campo+" es requerido y debde de ser postivo");
+                "El id del "+ campo+" es requerido y debe de ser positivo");
     }
 
     public  static void validarFecha(LocalDateTime fechaCita){
@@ -74,10 +74,20 @@ public class Cita {
 
     private void  validarEliminacionPermitida(){
         validarNoEliminado();
+
+        if (!estadoCita.isEliminable())
+            throw new DatoInvalidoException(
+                    "La cita con estado " + estadoCita+
+                            " no puede eliminarse");
     }
 
     private void  validarActualizacionPermitida(){
         validarNoEliminado();
+
+        if (!estadoCita.isActualizable())
+            throw new DatoInvalidoException(
+                    "La cita con estado " + estadoCita+
+                            " no puede actualizarse");
     }
 
     public void actualizar(
@@ -95,10 +105,17 @@ public class Cita {
     }
 
     public void actualizarEstadoCita(EstadoCita nuevoEstado){
+
         validarActualizacionPermitida();
 
         if (nuevoEstado == null)
-            throw new DatoInvalidoException("El nuevo estado de la cita es requerid");
+            throw new DatoInvalidoException("El nuevo estado de la cita es requerido");
+
+        if (!estadoCita.puedeCambiarA(nuevoEstado))
+            throw new ConflictoException("La cita con estado"
+                    + estadoCita + " solo puede cambiar a: "
+                    + estadoCita.puedeCambiar());
+
         this.estadoCita = nuevoEstado;
     }
 
