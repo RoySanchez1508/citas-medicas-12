@@ -32,7 +32,7 @@ public record CitaRequest(
         //Todo lo que diga descripcion es eso descripcion y lo demas es funcional
         @Schema(
                 description = "Descripcion de los sintomas que presenta el paciente",
-                example = "El paciente presenta dolo de cabeza intenso y fiebre desde hace dos dias",
+                example = "El paciente presenta dolor de cabeza intenso y fiebre desde hace dos dias",
                 minLength = 20,
                 maxLength = 500
         )
