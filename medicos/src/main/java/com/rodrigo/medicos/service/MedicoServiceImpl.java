@@ -70,7 +70,7 @@ public class MedicoServiceImpl implements MedicoService{
 
         medico.actualizarDisponibilidad(nuevaDisponibilidad);
 
-        log.info("Dsiponibilidad del medico activo con id {} cambio de {} a {} ",
+        log.info("Disponibilidad del medico activo con id {} cambio de {} a {} ",
                 idMedico, disponibilidadAnterior, nuevaDisponibilidad);
     }
 
