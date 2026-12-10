@@ -22,7 +22,7 @@ public class OpenApiConfig {
                                 .url("http://localhost:8080/api/pacientes")
                                 .description("Servidor de API Gateway"),
                         new Server()
-                                .url("http://localhost:8084")
+                                .url("http://localhost:8083")
                                 .description("Servidor de localhost")
                 ));
     }
