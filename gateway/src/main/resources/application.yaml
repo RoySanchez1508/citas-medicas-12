@@ -27,6 +27,12 @@ spring:
                 - Path=/api/citas/**
               filters:
                 - StripPrefix=2
+            - id: ruta-pacientes
+              uri: lb://pacientes
+              predicates:
+                - Path=/api/pacientes/**
+              filters:
+                - StripPrefix=2
     loadbalancer:
       enable: true
 eureka:
